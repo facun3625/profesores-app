@@ -31,6 +31,8 @@ async function bootstrap() {
   const logger = new Logger("Bootstrap");
 
   app.setGlobalPrefix("api");
+  // Detrás de Nginx en el mismo servidor: tomar la IP real del cliente solo desde el proxy local
+  app.set("trust proxy", "loopback");
 
   const allowedOrigins = expandOrigins(
     process.env.ALLOWED_ORIGINS
@@ -59,7 +61,8 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3005);
+  // En producción HOST=127.0.0.1 (lo setea ecosystem.config.js): solo Nginx llega a la API
+  await app.listen(process.env.PORT ?? 3005, process.env.HOST || "0.0.0.0");
 }
 
 bootstrap();

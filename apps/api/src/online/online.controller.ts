@@ -112,14 +112,15 @@ export class OnlineController {
 export class PublicOnlineController {
   constructor(private readonly online: OnlineService) { }
 
+  // Límites holgados: un curso entero responde desde la misma IP (wifi de la escuela)
   @Get(':token')
-  @RateLimit(120, 10 * 60 * 1000)
+  @RateLimit(1500, 10 * 60 * 1000)
   get(@Param('token') token: string) {
     return this.online.getPublic(token);
   }
 
   @Get(':token/image/:questionId')
-  @RateLimit(600, 10 * 60 * 1000)
+  @RateLimit(10_000, 10 * 60 * 1000)
   async image(
     @Param('token') token: string,
     @Param('questionId') questionId: string,
@@ -132,7 +133,7 @@ export class PublicOnlineController {
   }
 
   @Post(':token/submit')
-  @RateLimit(30, 10 * 60 * 1000)
+  @RateLimit(500, 10 * 60 * 1000)
   submit(@Param('token') token: string, @Body() dto: SubmitDto) {
     return this.online.submit(token, dto.studentName, dto.answers);
   }

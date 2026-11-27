@@ -3,9 +3,11 @@
   "private": true,
   "packageManager": "pnpm@10.28.2",
   "scripts": {
+    "dev": "bash dev.sh",
     "dev:web": "pnpm --filter web dev",
     "dev:api": "pnpm --filter api start:dev",
-    "dev:worker": "pnpm --filter worker dev"
+    "deploy": "bash deploy.sh",
+    "test": "pnpm --filter api exec jest src/online src/common src/exams/exams.routes.spec.ts src/questions/ai-questions.service.spec.ts"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.24",
