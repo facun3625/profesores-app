@@ -19,7 +19,7 @@ export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 if command -v corepack >/dev/null; then PNPM="corepack pnpm"; else PNPM="npx -y pnpm@10.28.2"; fi
 
 # Por si el build anterior modificó este archivo y bloquea el pull
-git checkout -- apps/web/tsconfig.json apps/web/next-env.d.ts 2>/dev/null || true
+git checkout -q -- apps/web/tsconfig.json
 
 if [ "${PROFLY_PULLED:-}" != "1" ]; then
   echo "== git pull =="
@@ -71,7 +71,7 @@ $PNPM --filter api build
 echo "== compilar web (el sitio sigue arriba con la versión anterior) =="
 rm -rf apps/web/.next-build apps/web/.next/types apps/web/.next/dev/types
 NEXT_DIST_DIR=.next-build $PNPM --filter web build
-git checkout -- apps/web/tsconfig.json apps/web/next-env.d.ts 2>/dev/null || true
+git checkout -q -- apps/web/tsconfig.json
 
 echo "== reemplazar y reiniciar =="
 # Primer deploy con PM2: apagar los contenedores viejos de API y web (liberan los puertos)
