@@ -86,6 +86,17 @@ export default function OnlineExamPage() {
     setAnswers((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
   }
 
+  /** Limpia lo guardado en este dispositivo para que responda otro alumno. */
+  function startOver() {
+    try {
+      localStorage.removeItem(draftKey);
+    } catch { }
+    setName("");
+    setAnswers({});
+    setError("");
+    setResult(null);
+  }
+
   async function submit() {
     if (!exam) return;
     setError("");
@@ -146,6 +157,15 @@ export default function OnlineExamPage() {
             <p className="mt-2 text-sm text-gray-600">
               Algunas preguntas las corrige tu docente, así que la nota final puede cambiar.
             </p>
+          )}
+          {exam.isOpen && (
+            <button
+              type="button"
+              onClick={startOver}
+              className="mt-6 text-sm font-medium text-blue-600 hover:underline"
+            >
+              Responder como otro alumno (computadora compartida)
+            </button>
           )}
         </div>
       </main>

@@ -12,7 +12,7 @@ type RateLimitOptions = { limit: number; windowMs: number };
 
 const RATE_LIMIT_KEY = "rateLimit";
 
-/** Limita intentos por IP en endpoints sensibles (login, registro, recuperación). */
+/** Limita intentos por IP (y email, si viene) en endpoints sensibles. */
 export const RateLimit = (limit: number, windowMs: number) =>
   SetMetadata(RATE_LIMIT_KEY, { limit, windowMs } satisfies RateLimitOptions);
 
@@ -34,9 +34,12 @@ export class RateLimitGuard implements CanActivate {
     if (!options) return true;
 
     const req = context.switchToHttp().getRequest();
-    const forwarded = String(req.headers?.["x-forwarded-for"] ?? "").split(",")[0].trim();
-    const ip = forwarded || req.ip || req.socket?.remoteAddress || "unknown";
-    const key = `${context.getClass().name}.${context.getHandler().name}:${ip}`;
+    // req.ip respeta "trust proxy" (ver main.ts): no se confía en un X-Forwarded-For
+    // enviado por el cliente, solo en el que agrega el proxy local (Nginx).
+    const ip = req.ip || req.socket?.remoteAddress || "unknown";
+    // En login/recuperación se separa por email: una escuela entera sale con la misma IP.
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const key = `${context.getClass().name}.${context.getHandler().name}:${ip}:${email}`;
 
     const now = Date.now();
     const recent = (this.hits.get(key) ?? []).filter((t) => now - t < options.windowMs);
