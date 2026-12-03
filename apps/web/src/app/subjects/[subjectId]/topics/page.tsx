@@ -287,7 +287,7 @@ export default function TopicsPage() {
             type="button"
             disabled={!canCreate}
             onClick={createTopic}
-            className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-md bg-green-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+            className="inline-flex h-10 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-5 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {loading ? "Creando..." : "Crear tema"}
           </button>

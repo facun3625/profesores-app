@@ -680,37 +680,45 @@ export default function TopicQuestionsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
+      <div>
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
+          <a href="/subjects" className="font-medium hover:text-gray-900">
+            Materias
+          </a>
+          <span aria-hidden>/</span>
           <a
             href={subjectId ? `/subjects/${subjectId}/topics` : "/subjects"}
-            className="text-sm font-medium text-gray-700 hover:text-gray-900"
+            className="font-medium hover:text-gray-900"
           >
-            ← Volver a temas
+            {topicInfo?.subject?.name ?? "—"}
           </a>
+          <span aria-hidden>/</span>
+          <span className="font-medium text-gray-900">{topicInfo?.name ?? "—"}</span>
+          <span aria-hidden>/</span>
+          <span>Preguntas</span>
+        </nav>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">
-            Preguntas del tema
-          </h1>
-
-          <div className="mt-1 text-sm text-gray-600">
-            <div>
-              Materia:{" "}
-              <span className="font-semibold text-gray-900">
-                {topicInfo?.subject?.name ?? "—"}
-              </span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white p-5 shadow-sm">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-lg font-semibold text-white">
+              {(topicInfo?.name ?? "?").trim().charAt(0).toUpperCase()}
             </div>
-            <div className="mt-0.5">
-              Tema:{" "}
-              <span className="font-semibold text-gray-900">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                Tema de {topicInfo?.subject?.name ?? "la materia"}
+              </div>
+              <h1 className="truncate text-2xl font-semibold tracking-tight text-gray-900">
                 {topicInfo?.name ?? "—"}
-              </span>
+              </h1>
+              <p className="text-sm text-gray-600">
+                Banco de preguntas de este tema.
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <Badge tone="blue">{stats.total} total</Badge>
+          <Badge tone="blue">
+            {stats.total} {stats.total === 1 ? "pregunta" : "preguntas"}
+          </Badge>
         </div>
       </div>
 
@@ -789,10 +797,6 @@ export default function TopicQuestionsPage() {
             >
               Importar Excel/CSV
             </button>
-            <span className="text-sm text-gray-600">Total de Preguntas</span>
-            <span className="inline-flex h-9 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-900">
-              {stats.total}
-            </span>
           </div>
         </div>
       </section>
@@ -815,7 +819,7 @@ export default function TopicQuestionsPage() {
           <div className="mt-3 text-sm text-gray-700">
             Tenés{" "}
             <span className="font-semibold text-gray-900">{stats.total}</span>{" "}
-            preguntas en este tema.
+            {stats.total === 1 ? "pregunta" : "preguntas"} en {topicInfo?.name ?? "este tema"}.
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -878,7 +882,7 @@ export default function TopicQuestionsPage() {
           <div className="flex items-center gap-2">
             <div className="h-5 w-1 rounded-full bg-blue-600" />
             <div className="text-sm font-semibold uppercase tracking-wide text-blue-700">
-              {editingQuestionId ? "Editar pregunta" : "Añadir pregunta"}
+              {editingQuestionId ? "Editar pregunta" : "Nueva pregunta"} · {topicInfo?.name ?? "tema"}
             </div>
           </div>
 
