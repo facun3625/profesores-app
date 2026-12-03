@@ -7,6 +7,7 @@ import PdfCustomizeModal, { ExportFormat, PdfOptions } from "@/components/PdfCus
 import OnlineExamModal from "@/components/OnlineExamModal";
 import { Course, courseLabel, fetchCourses } from "@/lib/courses";
 import ConfirmModal from "@/components/ConfirmModal";
+import DropdownMenu from "@/components/DropdownMenu";
 import { toast } from "sonner";
 
 type Subject = { id: string; name: string };
@@ -154,19 +155,6 @@ function Pill({
     >
       {children}
     </span>
-  );
-}
-
-function ProflyMark() {
-  return (
-    <div className="select-none text-right">
-      <div
-        className="text-xl font-semibold tracking-tight text-blue-600 font-[family-name:var(--font-logo)]"
-      >
-        profly
-      </div>
-      <div className="mt-0.5 text-xs text-gray-500 dark:text-slate-500">Exámenes</div>
-    </div>
   );
 }
 
@@ -650,46 +638,44 @@ export default function Page() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-r from-blue-50 to-white dark:from-blue-950/30 dark:to-slate-900/40 p-5 shadow-sm">
+        <div className="min-w-0">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
-              Exámenes guardados
+              Exámenes
             </h1>
-            <Pill tone="gray">
-              {filtered.length} / {exams.length}
+            <Pill tone="blue">
+              {filtered.length === exams.length
+                ? `${exams.length} ${exams.length === 1 ? "examen" : "exámenes"}`
+                : `${filtered.length} de ${exams.length}`}
             </Pill>
           </div>
           <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
-            Buscá, filtrá por materia/tema y descargá el PDF cuando quieras.
+            Tus exámenes guardados: editalos, descargalos o publicalos online.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href="/exams/manual"
-            className="inline-flex h-9 items-center rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-medium text-gray-800 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700"
-          >
-            Generador Manual
-          </a>
-
-          <a
-            href="/exams/builder"
-            className="inline-flex h-9 items-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Generador Automático
-          </a>
-
           <button
             onClick={loadExams}
             disabled={loading}
+            title="Volver a cargar la lista"
             className={cn(
-              "inline-flex h-9 items-center rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-medium text-gray-800 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700",
+              "inline-flex h-10 items-center rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-medium text-gray-800 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700",
               loading && "opacity-60"
             )}
           >
-            {loading ? "Actualizando…" : "Refrescar"}
+            {loading ? "Actualizando…" : "Actualizar"}
           </button>
+
+          <DropdownMenu
+            trigger={<>Nuevo examen <span aria-hidden>▾</span></>}
+            triggerClassName="inline-flex h-10 items-center gap-1.5 rounded-md bg-blue-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            items={[
+              { label: "Automático", hint: "Elegí materia y cantidad: arma el examen solo", href: "/exams/builder" },
+              { label: "Manual", hint: "Elegí una por una las preguntas del banco", href: "/exams/manual" },
+            ]}
+          />
         </div>
       </div>
 
@@ -699,37 +685,22 @@ export default function Page() {
         </div>
       )}
 
-      <section className="mt-6 rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-sm font-semibold text-gray-900 dark:text-white">Filtros</div>
-            <div className="mt-1 text-sm text-gray-600 dark:text-slate-400">
-              Afiná la búsqueda sin volverte loco.
-            </div>
-          </div>
-          <ProflyMark />
-        </div>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500">
-              Buscar (título/desc/id)
-            </span>
+      <section className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 p-4 shadow-sm">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+          <label className="grid gap-1.5 lg:col-span-2">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Buscar</span>
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Ej: fracciones, cml..., prueba..."
+              placeholder="Título o descripción…"
               className="h-10 rounded-md border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
           </label>
 
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500">Materia</span>
-            <SelectPretty
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-            >
-              <option value="">— todas —</option>
+          <label className="grid gap-1.5">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Materia</span>
+            <SelectPretty value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+              <option value="">Todas</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -738,14 +709,10 @@ export default function Page() {
             </SelectPretty>
           </label>
 
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500">Tema</span>
-            <SelectPretty
-              value={topicId}
-              onChange={(e) => setTopicId(e.target.value)}
-              disabled={!subjectId}
-            >
-              <option value="">— todos —</option>
+          <label className="grid gap-1.5">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Tema</span>
+            <SelectPretty value={topicId} onChange={(e) => setTopicId(e.target.value)} disabled={!subjectId}>
+              <option value="">{subjectId ? "Todos" : "Elegí una materia"}</option>
               {topics.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -753,38 +720,35 @@ export default function Page() {
               ))}
             </SelectPretty>
           </label>
+
+          {courses.length > 0 ? (
+            <label className="grid gap-1.5">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Curso</span>
+              <SelectPretty value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
+                <option value="">Todos</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {courseLabel(c)}
+                  </option>
+                ))}
+              </SelectPretty>
+            </label>
+          ) : (
+            <div />
+          )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2">
-            <span className="text-xs font-medium text-gray-500">Orden</span>
-            <div className="min-w-[220px]">
-              <SelectPretty
-                value={sort}
-                onChange={(e) => setSort(e.target.value as any)}
-              >
-                <option value="newest">Más nuevo</option>
-                <option value="oldest">Más viejo</option>
-                <option value="az">A-Z</option>
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Ordenar por</span>
+            <div className="min-w-[180px]">
+              <SelectPretty value={sort} onChange={(e) => setSort(e.target.value as any)}>
+                <option value="newest">Más nuevos primero</option>
+                <option value="oldest">Más viejos primero</option>
+                <option value="az">A–Z</option>
               </SelectPretty>
             </div>
           </label>
-
-          {courses.length > 0 && (
-            <label className="flex items-center gap-2">
-              <span className="text-xs font-medium text-gray-500">Curso</span>
-              <div className="min-w-[200px]">
-                <SelectPretty value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
-                  <option value="">Todos</option>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {courseLabel(c)}
-                    </option>
-                  ))}
-                </SelectPretty>
-              </div>
-            </label>
-          )}
 
           {(q.trim() || subjectId || topicId || courseFilter) && (
             <button
@@ -796,7 +760,7 @@ export default function Page() {
                 setCourseFilter("");
                 setSort("newest");
               }}
-              className="text-sm font-medium text-gray-700 hover:underline"
+              className="text-sm font-medium text-blue-700 hover:underline"
             >
               Limpiar filtros
             </button>
@@ -804,10 +768,26 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-3">
+      <section className="grid gap-3">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 p-6 text-sm text-gray-600 dark:text-slate-400 shadow-sm">
-            No hay resultados con los filtros actuales.
+          <div className="rounded-2xl border border-dashed border-gray-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/30 px-6 py-12 text-center text-sm text-gray-600 dark:text-slate-400">
+            {exams.length === 0 ? (
+              <>
+                Todavía no creaste ningún examen.
+                <div className="mt-3">
+                  <a href="/exams/builder" className="font-medium text-blue-700 hover:underline">
+                    Generar uno automático
+                  </a>
+                  {" o "}
+                  <a href="/exams/manual" className="font-medium text-blue-700 hover:underline">
+                    armarlo a mano
+                  </a>
+                  .
+                </div>
+              </>
+            ) : (
+              "No hay exámenes con esos filtros."
+            )}
           </div>
         ) : (
           paged.map((e) => {
@@ -835,17 +815,18 @@ export default function Page() {
                         {e.title ?? "Sin título"}
                       </h2>
                       {e.course && <Pill tone="blue">{e.course.name}</Pill>}
-                      {e.examDate && <Pill tone="gray">Toma: {formatDate(e.examDate)}</Pill>}
-                      {subjectName && <Pill tone="gray">{subjectName}</Pill>}
-                      {topicName && <Pill tone="gray">{topicName}</Pill>}
-                      {e.createdAt ? (
-                        <Pill tone="gray">{formatDate(e.createdAt)}</Pill>
-                      ) : null}
-                      {e.createdBy && (
-                        <Pill tone="blue">
-                          Por: {e.createdBy.name} {e.createdBy.lastName}
-                        </Pill>
-                      )}
+                    </div>
+
+                    <div className="mt-1 text-xs text-gray-500">
+                      {[
+                        subjectName,
+                        topicName,
+                        e.examDate ? `Toma: ${formatDate(e.examDate)}` : null,
+                        e.createdAt ? `Creado ${formatDate(e.createdAt)}` : null,
+                        e.createdBy ? `por ${e.createdBy.name} ${e.createdBy.lastName}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </div>
 
                     {e.description?.trim() ? (
@@ -855,7 +836,7 @@ export default function Page() {
                     ) : null}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <button
                       onClick={() => openExam(e)}
                       disabled={openLoading && !isOpen}
@@ -864,42 +845,49 @@ export default function Page() {
                         openLoading && !isOpen && "opacity-60"
                       )}
                     >
-                      {isOpen ? "Cerrar" : openLoading ? "Cargando…" : "Ver"}
+                      {isOpen ? "Cerrar" : openLoading ? "Cargando…" : "Ver preguntas"}
                     </button>
 
-                    <button
-                      onClick={() => downloadPdf(e.id, e.title)}
-                      className="inline-flex h-9 items-center rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
-                      title="Descargar PDF con formato estándar"
+                    <a
+                      href={`/exams/manual?id=${e.id}&mode=edit`}
+                      className="inline-flex h-9 items-center rounded-md border border-blue-200 bg-blue-50/40 px-3 text-sm font-medium text-blue-700 hover:bg-blue-50 transition-colors"
+                      title="Editar título, descripción o preguntas del examen"
                     >
-                      PDF Estándar
-                    </button>
+                      Editar
+                    </a>
 
-                    <button
-                      onClick={() => downloadPdf(e.id, e.title, {
-                        boldStatement: false,
-                        fontFamily: 'Calibri',
-                        questionSize: 12,
-                        answerSize: 11,
-                        lineSpacing: 1.0,
-                        showAnswers: true
-                      })}
-                      className="inline-flex h-9 items-center rounded-md border border-green-100 bg-green-50/50 dark:bg-green-900/10 px-3 text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-                      title="Descargar PDF con las respuestas correctas marcadas"
-                    >
-                      PDF Respuestas
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setSelectedExamForDownload(e);
-                        setShowCustomizeModal(true);
-                      }}
-                      className="inline-flex h-9 items-center rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-blue-600 hover:bg-blue-50 hover:text-blue-700 transition-colors"
-                      title="Personalizar formato del PDF"
-                    >
-                      Personalizar / Word
-                    </button>
+                    <DropdownMenu
+                      trigger={<>Descargar <span aria-hidden>▾</span></>}
+                      triggerClassName="inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
+                      items={[
+                        {
+                          label: "PDF estándar",
+                          hint: "Examen listo para imprimir",
+                          onClick: () => downloadPdf(e.id, e.title),
+                        },
+                        {
+                          label: "PDF con respuestas",
+                          hint: "Clave con las respuestas correctas",
+                          onClick: () =>
+                            downloadPdf(e.id, e.title, {
+                              boldStatement: false,
+                              fontFamily: "Calibri",
+                              questionSize: 12,
+                              answerSize: 11,
+                              lineSpacing: 1.0,
+                              showAnswers: true,
+                            }),
+                        },
+                        {
+                          label: "Personalizar / Word",
+                          hint: "Versiones, formato y .docx",
+                          onClick: () => {
+                            setSelectedExamForDownload(e);
+                            setShowCustomizeModal(true);
+                          },
+                        },
+                      ]}
+                    />
 
                     <button
                       onClick={() => setOnlineExam(e)}
@@ -909,31 +897,15 @@ export default function Page() {
                       Online
                     </button>
 
-                    <a
-                      href={`/exams/manual?id=${e.id}&mode=edit`}
-                      className="inline-flex h-9 items-center rounded-md border border-blue-200 bg-blue-50/30 px-3 text-sm font-medium text-blue-700 hover:bg-blue-50 transition-colors"
-                      title="Editar título, descripción o preguntas del examen"
-                    >
-                      Editar
-                    </a>
-
-                    <a
-                      href={`/exams/manual?from=${e.id}&mode=duplicate`}
-                      className="inline-flex h-9 items-center rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors"
-                    >
-                      Duplicar
-                    </a>
-
-                    <button
-                      onClick={() => deleteExam(e)}
-                      disabled={loading}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-100 bg-white p-0 text-red-600 hover:bg-red-50 disabled:opacity-60 transition-colors"
-                      title="Archivar examen"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
+                    <DropdownMenu
+                      title="Más acciones"
+                      trigger={<span aria-label="Más acciones" className="text-lg leading-none">⋯</span>}
+                      triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                      items={[
+                        { label: "Duplicar", hint: "Crear una copia para modificar", href: `/exams/manual?from=${e.id}&mode=duplicate` },
+                        { label: "Archivar", hint: "Sale de la lista, queda guardado", danger: true, disabled: loading, onClick: () => deleteExam(e) },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -976,9 +948,6 @@ export default function Page() {
                               </span>
                               <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5">
                                 {qq.difficulty ?? "—"}
-                              </span>
-                              <span className="font-mono text-[11px] text-gray-500">
-                                {qq.id}
                               </span>
                             </div>
                           </li>
