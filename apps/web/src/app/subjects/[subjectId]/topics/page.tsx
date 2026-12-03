@@ -219,29 +219,38 @@ export default function TopicsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <a
-            href="/subjects"
-            className="text-sm font-medium text-gray-700 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
-          >
-            ← Volver a materias
+      <div>
+        <nav className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400">
+          <a href="/subjects" className="font-medium hover:text-gray-900 dark:hover:text-white">
+            Materias
           </a>
+          <span aria-hidden>/</span>
+          <span className="font-medium text-gray-900 dark:text-white">{subject?.name || "—"}</span>
+          <span aria-hidden>/</span>
+          <span>Temas</span>
+        </nav>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">
-            Temas
-          </h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-r from-blue-50 to-white dark:from-blue-950/30 dark:to-slate-900/40 p-5 shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-lg font-semibold text-white">
+              {(subject?.name || "?").trim().charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                Materia
+              </div>
+              <h1 className="truncate text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                {subject?.name || "—"}
+              </h1>
+              <p className="text-sm text-gray-600 dark:text-slate-400">
+                Organizá el contenido de la materia en temas.
+              </p>
+            </div>
+          </div>
 
-          <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
-            Materia:{" "}
-            <span className="font-semibold text-gray-900 dark:text-white">
-              {subject?.name || "—"}
-            </span>{" "}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Badge tone="blue">{topics.length} total</Badge>
+          <Badge tone="blue">
+            {topics.length} {topics.length === 1 ? "tema" : "temas"}
+          </Badge>
         </div>
       </div>
 
@@ -254,13 +263,13 @@ export default function TopicsPage() {
       <section className="mt-6 rounded-2xl border border-gray-200 bg-white/90 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-gray-900">Nuevo tema</div>
-            <div className="mt-1 text-sm text-gray-600">
-              Poné el nombre y seguí. Después vienen las preguntas.
+            <div className="text-sm font-semibold text-gray-900 dark:text-white">
+              Nuevo tema de {subject?.name || "la materia"}
+            </div>
+            <div className="mt-1 text-sm text-gray-600 dark:text-slate-400">
+              Un tema agrupa preguntas de una unidad (ej: Fracciones, Ecuaciones). Después cargás las preguntas.
             </div>
           </div>
-
-          <Badge tone="gray">Topics</Badge>
         </div>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -270,7 +279,7 @@ export default function TopicsPage() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && canCreate) createTopic();
             }}
-            placeholder="Ej: Fracciones"
+            placeholder="Nombre del tema. Ej: Fracciones"
             className="w-full rounded-md border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           />
 
@@ -280,7 +289,7 @@ export default function TopicsPage() {
             onClick={createTopic}
             className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-md bg-green-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
           >
-            {loading ? "Creando..." : "Crear"}
+            {loading ? "Creando..." : "Crear tema"}
           </button>
         </div>
       </section>
@@ -291,7 +300,7 @@ export default function TopicsPage() {
             <div className="flex items-center gap-2">
               <div className="h-5 w-1 rounded-full bg-blue-600" />
               <div className="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
-                Tus temas
+                Temas de {subject?.name || "la materia"}
               </div>
             </div>
             <div className="mt-1 text-sm text-gray-600 dark:text-slate-400">
@@ -304,7 +313,7 @@ export default function TopicsPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar por nombre…"
+                placeholder="Buscar tema…"
                 className="w-full rounded-md border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
@@ -316,12 +325,16 @@ export default function TopicsPage() {
           <div className="px-6 py-8 text-sm text-gray-600 dark:text-slate-400">Cargando…</div>
         ) : filtered.length ? (
           <div className="divide-y divide-gray-100 dark:divide-slate-800">
-            {filtered.map((t) => (
+            {filtered.map((t, i) => (
               <div
                 key={t.id}
                 className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/20 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                    {i + 1}
+                  </div>
+                  <div className="min-w-0">
                   {!editingId || editingId !== t.id ? (
                     <>
                       <div className="truncate text-sm font-semibold text-gray-900 dark:text-white">
@@ -342,6 +355,7 @@ export default function TopicsPage() {
                       />
                     </div>
                   )}
+                  </div>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -402,8 +416,10 @@ export default function TopicsPage() {
             ))}
           </div>
         ) : (
-          <div className="px-6 py-8 text-sm text-gray-600 dark:text-slate-400">
-            No hay resultados. Probá con otro nombre.
+          <div className="px-6 py-10 text-center text-sm text-gray-600 dark:text-slate-400">
+            {topics.length === 0
+              ? `Todavía no hay temas en ${subject?.name || "esta materia"}. Creá el primero arriba.`
+              : "No hay temas con ese nombre. Probá con otro."}
           </div>
         )}
       </section>
