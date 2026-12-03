@@ -551,6 +551,11 @@ export default function Page() {
         </div>
 
         <div className="flex flex-col items-end gap-2">
+          {(!title.trim() || !subjectId) && (
+            <span className="text-xs text-amber-600 dark:text-amber-400">
+              Falta {!title.trim() && !subjectId ? "el título y la materia" : !title.trim() ? "el título" : "la materia"} para continuar
+            </span>
+          )}
           <div className="flex gap-3">
             <a
               href="/exams"
@@ -614,45 +619,32 @@ export default function Page() {
 
       {/* Form */}
       <section className="mb-6 rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 backdrop-blur p-6 shadow-sm">
-        <div className="grid gap-4 md:grid-cols-3">
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">Título</span>
+        <div className="mb-5 flex items-center gap-3">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">1</span>
+          <div>
+            <h2 className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">Datos del examen</h2>
+            <p className="text-sm text-gray-500 dark:text-slate-400">
+              Completá el título y la materia para poder elegir preguntas.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-6">
+          <label className="grid gap-1.5 md:col-span-4">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Título <span className="text-red-500">*</span></span>
             <input
               value={title}
               onChange={(e) => {
                 touch();
                 setTitle(e.target.value);
               }}
-              className="h-10 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Ej: Parcial de Fracciones"
+              className="h-11 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
           </label>
 
-          {(!title.trim() || !subjectId) && (
-            <div className="flex items-start gap-4 rounded-xl border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/20 p-4 transition-all animate-in fade-in slide-in-from-top-2 md:col-span-2 lg:col-span-1">
-              <div className="flex shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30 p-2 text-blue-600 dark:text-blue-400">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 14" /></svg>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-blue-900 dark:text-blue-200 leading-tight">Configuración requerida</p>
-                <p className="text-[11px] text-blue-700/80 dark:text-blue-400/80 leading-snug mt-0.5">Asigná un título y materia.</p>
-              </div>
-            </div>
-          )}
-
-          <label className="grid gap-2 md:col-span-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">Descripción</span>
-            <input
-              value={description}
-              onChange={(e) => {
-                touch();
-                setDescription(e.target.value);
-              }}
-              className="h-10 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-            />
-          </label>
-
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">Materia</span>
+          <label className="grid gap-1.5 md:col-span-2">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Materia <span className="text-red-500">*</span></span>
             <SelectPretty
               value={subjectId}
               onChange={(e) => {
@@ -674,9 +666,24 @@ export default function Page() {
             </SelectPretty>
           </label>
 
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">
-              Curso (opcional) · <a href="/courses" className="text-blue-600 hover:underline">administrar</a>
+          <label className="grid gap-1.5 md:col-span-6">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Descripción <span className="font-normal text-gray-400">(opcional)</span></span>
+            <input
+              value={description}
+              onChange={(e) => {
+                touch();
+                setDescription(e.target.value);
+              }}
+              placeholder="Ej: Unidad 3, primer cuatrimestre"
+              className="h-11 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+          </label>
+
+          <label className="grid gap-1.5 md:col-span-3">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+              Curso <span className="font-normal text-gray-400">(opcional)</span>
+              <span className="text-gray-300"> · </span>
+              <a href="/courses" className="font-normal text-blue-600 hover:underline">administrar</a>
             </span>
             <select
               value={courseId}
@@ -684,7 +691,7 @@ export default function Page() {
                 touch();
                 setCourseId(e.target.value);
               }}
-              className="h-10 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white"
+              className="h-11 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">— Sin curso —</option>
               {courses.map((c) => (
@@ -695,8 +702,8 @@ export default function Page() {
             </select>
           </label>
 
-          <label className="grid gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">Fecha del examen (opcional)</span>
+          <label className="grid gap-1.5 md:col-span-3">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Fecha del examen <span className="font-normal text-gray-400">(opcional)</span></span>
             <input
               type="date"
               value={examDate}
@@ -704,12 +711,12 @@ export default function Page() {
                 touch();
                 setExamDate(e.target.value);
               }}
-              className="h-10 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white"
+              className="h-11 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-gray-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
           </label>
 
-          <label className="grid gap-2 md:col-span-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-500">Campos de encabezado (uno por línea, ej: Docente:, Alumno:)</span>
+          <label className="grid gap-1.5 md:col-span-6">
+            <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Encabezado de la hoja <span className="font-normal text-gray-400">(opcional)</span></span>
             <textarea
               value={headerFieldsText}
               onChange={(e) => {
@@ -717,9 +724,12 @@ export default function Page() {
                 setHeaderFieldsText(e.target.value);
               }}
               rows={2}
-              className="rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              className="rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder="Docente:&#10;Alumno:&#10;Fecha:"
             />
+            <span className="text-xs text-gray-500 dark:text-slate-400">
+              Un campo por línea. Salen arriba del examen para que el alumno los complete.
+            </span>
           </label>
         </div>
       </section>
@@ -728,7 +738,13 @@ export default function Page() {
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Bank */}
         <section className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 backdrop-blur p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Banco de preguntas</h2>
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">2</span>
+            <div>
+              <h2 className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">Banco de preguntas</h2>
+              <p className="text-sm text-gray-500 dark:text-slate-400">Tildá las que quieras en tu examen.</p>
+            </div>
+          </div>
 
           {/* Topics */}
           {topics.length > 0 && (
@@ -850,11 +866,17 @@ export default function Page() {
         </section>
 
         {/* Selected */}
-        <section className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 backdrop-blur p-6 shadow-sm">
+        <section className="self-start rounded-2xl border border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/50 backdrop-blur p-6 shadow-sm lg:sticky lg:top-4">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Seleccionadas ({selectedIds.length})
-            </h2>
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">3</span>
+              <div>
+                <h2 className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">
+                  Tu examen ({selectedIds.length})
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-slate-400">Ordená y asigná puntaje.</p>
+              </div>
+            </div>
             {selectedIds.length > 0 && (
               <div className="flex items-center gap-2 text-xs">
                 <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-400">
@@ -880,7 +902,11 @@ export default function Page() {
           </div>
 
           {selectedIds.length === 0 ? (
-            <div className="text-sm text-gray-600 dark:text-slate-400">Elegí preguntas del banco.</div>
+            <div className="rounded-xl border border-dashed border-gray-300 dark:border-slate-700 px-4 py-10 text-center text-sm text-gray-500 dark:text-slate-400">
+              Todavía no elegiste preguntas.
+              <br />
+              Tildalas en el banco y aparecerán acá.
+            </div>
           ) : (
             <ol className="grid gap-3 max-h-[600px] overflow-y-auto">
               {selectedQuestions.map((q: any, idx) => (
