@@ -246,6 +246,8 @@ export default function TopicQuestionsPage() {
   const [initialLoading, setInitialLoading] = useState(true);
 
   const [view, setView] = useState<ViewMode>("summary");
+  // Vista desde la que se empezó a editar, para volver ahí al guardar o cancelar
+  const [editOrigin, setEditOrigin] = useState<ViewMode>("summary");
 
   const [filterType, setFilterType] = useState<QType | "ALL">("ALL");
   const [filterDifficulty, setFilterDifficulty] = useState<Difficulty | "ALL">(
@@ -422,6 +424,7 @@ export default function TopicQuestionsPage() {
       setCorrectIndex(0);
     }
 
+    setEditOrigin(view === "create" ? "summary" : view);
     setEditingQuestionId(question.id);
     setView("create");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -518,7 +521,8 @@ export default function TopicQuestionsPage() {
 
       await load();
       toast.success(editingQuestionId ? "✨ ¡Pregunta actualizada con éxito! ✨" : "🚀 ¡Pregunta añadida correctamente! Seguí sumando más. 🦾");
-      setView("create");
+      // Al editar se vuelve a donde se estaba; al crear se sigue en el alta
+      setView(editingQuestionId ? editOrigin : "create");
     } catch (e: any) {
       setError(e?.message || "Error guardando pregunta");
     } finally {
@@ -1219,8 +1223,8 @@ export default function TopicQuestionsPage() {
                   disabled={loading}
                   onClick={() => {
                     setError("");
+                    setView(editingQuestionId ? editOrigin : "summary");
                     setEditingQuestionId(null);
-                    setView("summary");
                   }}
                   className="inline-flex h-10 items-center justify-center rounded-md border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
                 >
@@ -1235,8 +1239,8 @@ export default function TopicQuestionsPage() {
                 disabled={loading}
                 onClick={() => {
                   setError("");
+                  setView(editingQuestionId ? editOrigin : "summary");
                   setEditingQuestionId(null);
-                  setView("summary");
                 }}
                 className="inline-flex h-10 items-center justify-center rounded-md border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
               >

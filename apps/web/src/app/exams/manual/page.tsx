@@ -407,6 +407,23 @@ export default function Page() {
     });
   }
 
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+
+  function reorderSelected(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    touch();
+    setSelectedIds((prev) => {
+      const from = prev.indexOf(fromId);
+      const to = prev.indexOf(toId);
+      if (from === -1 || to === -1) return prev;
+      const copy = prev.slice();
+      copy.splice(from, 1);
+      copy.splice(to, 0, fromId);
+      return copy;
+    });
+  }
+
   function removeSelected(id: string) {
     touch();
     setSelectedIds((prev) => prev.filter((x) => x !== id));
@@ -867,8 +884,47 @@ export default function Page() {
           ) : (
             <ol className="grid gap-3 max-h-[600px] overflow-y-auto">
               {selectedQuestions.map((q: any, idx) => (
-                <li key={q.id} className="rounded-lg border border-gray-200 dark:border-slate-800 p-3">
+                <li
+                  key={q.id}
+                  onDragOver={(e) => {
+                    if (!dragId) return;
+                    e.preventDefault();
+                    setOverId(q.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragId) reorderSelected(dragId, q.id);
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                  className={`rounded-lg border p-3 transition ${
+                    dragId === q.id
+                      ? "opacity-40 border-gray-200 dark:border-slate-800"
+                      : overId === q.id && dragId
+                        ? "border-blue-500 ring-2 ring-blue-500/30"
+                        : "border-gray-200 dark:border-slate-800"
+                  }`}
+                >
                   <div className="flex items-start justify-between gap-2 mb-2">
+                    <span
+                      draggable
+                      title="Arrastrá para reordenar"
+                      aria-label="Arrastrar para reordenar"
+                      onDragStart={(e) => {
+                        const li = (e.currentTarget as HTMLElement).closest("li");
+                        if (li) e.dataTransfer.setDragImage(li, 16, 16);
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", q.id);
+                        setDragId(q.id);
+                      }}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setOverId(null);
+                      }}
+                      className="mt-0.5 flex h-6 w-5 shrink-0 cursor-grab select-none items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 active:cursor-grabbing"
+                    >
+                      ⠿
+                    </span>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-gray-900 dark:text-white">
                         {idx + 1}. {q.statement ? renderLatex(q.statement) : "(sin enunciado)"}
